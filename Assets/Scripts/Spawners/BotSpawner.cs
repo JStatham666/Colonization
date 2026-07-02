@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class BotSpawner : MonoBehaviour
 {
-    [SerializeField] private BotPool _botPool;
+    [SerializeField] private Bot _botPrefab;
 
     private const float SpawnOffset = 2;
 
     public Bot Spawn(SpawnPoint spawnPoint)
     {
-        Bot bot = _botPool.Get();
+        Bot bot = Instantiate(_botPrefab);
 
         Vector3 randomOffset = new Vector3(Random.Range(-SpawnOffset, SpawnOffset), 0, Random.Range(-SpawnOffset, SpawnOffset));
 
