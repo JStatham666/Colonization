@@ -11,7 +11,6 @@ public class Base : MonoBehaviour
     [SerializeField] private Transform _dropResourcePoint;
     [SerializeField] private SpawnPoint _botSpawnPoint;
 
-    [SerializeField] private int _initialBotCount = 1;
     [SerializeField] private int _minBotsToBuildNewBase = 2;
     [SerializeField] private float _taskDelay = 0.5f;
 
@@ -27,12 +26,10 @@ public class Base : MonoBehaviour
     private bool _isBuildingNewBase = false;
 
     public FlagController FlagController => _flagController;
+    public SpawnPoint BotSpawnPoint => _botSpawnPoint;
 
     private void Start()
     {
-        for (int i = 0; i < _initialBotCount; i++)
-            SpawnBot();
-
         StartCoroutine(AssignTaskBotRoutine());
     }
 

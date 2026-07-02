@@ -10,5 +10,8 @@ public class Bootstrapper : MonoBehaviour
     private void Awake()
     {
         _base.Initialize(_resourceDispatcher, _botSpawner, _baseSpawner);
+
+        Bot bot = _botSpawner.Spawn(_base.BotSpawnPoint);
+        _base.ReceiveBot(bot);
     }
 }
