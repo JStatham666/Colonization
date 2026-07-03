@@ -68,7 +68,7 @@ public class BotCoordinator
         resource.Release();
 
         if (_resourceCounter.Count >= _config.ResourcesToNewBot
-            && (!_flagSetter.IsFlagBuilded || _bots.Count < _config.MinBotsToBuildNewBase))
+            && (_flagSetter.IsFlagBuilded == false || _bots.Count < _config.MinBotsToBuildNewBase))
         {
             _resourceCounter.Spend(_config.ResourcesToNewBot);
             SpawnBot();
@@ -99,7 +99,7 @@ public class BotCoordinator
                     continue;
 
                 if (_flagSetter.IsFlagBuilded
-                    && !_isBuildingNewBase
+                    && _isBuildingNewBase == false
                     && _bots.Count >= _config.MinBotsToBuildNewBase
                     && _resourceCounter.Count >= _config.ResourcesToNewBase)
                 {
