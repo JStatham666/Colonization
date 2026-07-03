@@ -8,10 +8,12 @@ public class Bot : MonoBehaviour
 {
     [SerializeField] private float _collectionDelay = 0.5f;
 
-    private Base _currentBase;
     private Mover _mover;
     private Resource _ñurrentResource;
     private Vector3 _resourceDropPoint;
+
+    public event Action<Bot, Resource> ResourceDelivered;
+    public event Action<Bot, Vector3> BaseReachedForBuild;
 
     private Action<Vector3> _onDestinationReached;
 
@@ -28,18 +30,14 @@ public class Bot : MonoBehaviour
     {
         if (_onDestinationReached != null)
             _mover.DestinationReached -= _onDestinationReached;
-        _onDestinationReached = null;
-    }
 
-    public void SetBase(Base currentBase)
-    {
-        _currentBase = currentBase;
+        _onDestinationReached = null;
     }
 
     public void AssignTaskCollectResource(Resource resource, Transform dropPoint)
     {
         if (IsAssigned || resource == null || dropPoint == null)
-            return;
+            return;      
 
         _ñurrentResource = resource;
         _resourceDropPoint = dropPoint.position;
@@ -90,10 +88,8 @@ public class Bot : MonoBehaviour
             return;
         }
 
-        if (Collector.HaveResource == false)
-        {
-            StartCoroutine(CollectAndGoToBase());
-        }
+        if (Collector.HaveResource == false)       
+            StartCoroutine(CollectAndGoToBase());       
     }
 
     private IEnumerator CollectAndGoToBase()
@@ -120,17 +116,15 @@ public class Bot : MonoBehaviour
 
         Resource deliveredResource = TakeResourceForBase();
 
-        if (deliveredResource != null && _currentBase != null)
-        {
-            _currentBase.OnBotDeliveredResource(this, deliveredResource);
-        }
+        if (deliveredResource != null)
+            ResourceDelivered?.Invoke(this, deliveredResource);
     }
 
     private void OnReachedNewBase(Vector3 position)
     {
         UnsubscribeCurrent();
 
-        _currentBase?.CreateNewBase(position, this);
+        BaseReachedForBuild?.Invoke(this, position);
 
         IsAssigned = false;
     }

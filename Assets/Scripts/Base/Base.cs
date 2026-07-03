@@ -37,27 +37,32 @@ public class Base : MonoBehaviour
         _resourceDispatcher = resourceDispatcher;
         _botSpawner = botSpawner;
         _baseSpawner = baseSpawner;
-    }
-
-    public void CreateNewBase(Vector3 position, Bot bot)
-    {
-        Base newBase = _baseSpawner.Spawn(position);
-        newBase.Initialize(_resourceDispatcher, _botSpawner, _baseSpawner);
-
-        TransferBotToNewBase(newBase, bot);
-
-        _flagController.ClearFlag();
-
-        _isBuildingNewBase = false;
-    }
+    } 
 
     public void ReceiveBot(Bot bot)
     {
         _bots.Add(bot);
-        bot.SetBase(this);
+
+        bot.ResourceDelivered += OnBotDeliveredResource;
+        bot.BaseReachedForBuild += OnBotBaseReached;
     }
 
-    public void OnBotDeliveredResource(Bot bot, Resource resource)
+    private void RemoveBot(Bot bot)
+    {
+        bot.ResourceDelivered -= OnBotDeliveredResource;
+        bot.BaseReachedForBuild -= OnBotBaseReached;
+
+        _bots.Remove(bot);
+    }
+
+    private void TransferBotToNewBase(Base newBase, Bot bot)
+    {
+        RemoveBot(bot);
+
+        newBase.ReceiveBot(bot);
+    }
+
+    private void OnBotDeliveredResource(Bot bot, Resource resource)
     {
         if (resource == null) 
             return;
@@ -74,12 +79,21 @@ public class Base : MonoBehaviour
         }
     }
 
-    private void TransferBotToNewBase(Base newBase, Bot bot)
+    private void OnBotBaseReached(Bot bot, Vector3 position)
     {
-        if (_bots.Remove(bot) == false)
-            return;
+        CreateNewBase(position, bot);
+    }
 
-        newBase.ReceiveBot(bot);
+    public void CreateNewBase(Vector3 position, Bot bot)
+    {
+        Base newBase = _baseSpawner.Spawn(position);
+        newBase.Initialize(_resourceDispatcher, _botSpawner, _baseSpawner);
+
+        TransferBotToNewBase(newBase, bot);
+
+        _flagController.ClearFlag();
+
+        _isBuildingNewBase = false;
     }
 
     private IEnumerator AssignTaskBotRoutine()
@@ -93,7 +107,8 @@ public class Base : MonoBehaviour
                 if (bot.IsAssigned)
                     continue;
 
-                if (_flagController.IsFlagBuilded && _isBuildingNewBase == false 
+                if (_flagController.IsFlagBuilded 
+                    && _isBuildingNewBase == false 
                     && _bots.Count >= _minBotsToBuildNewBase 
                     && _resourceCounter.Count >= _resourcesToNewBase)
                 {
@@ -116,6 +131,7 @@ public class Base : MonoBehaviour
             yield return wait;
         }
     }
+
     private void SpawnBot()
     {
         Bot bot = _botSpawner.Spawn(_botSpawnPoint);
