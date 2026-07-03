@@ -38,13 +38,13 @@ public class Builder : MonoBehaviour
         {
             _selectedBase = selectedBase;
         }
-        else if (hit.collider.TryGetComponent(out Plane _) && _selectedBase)
+        else if (_selectedBase && hit.collider.TryGetComponent(out Plane _))
         {
-            Build(hit);
+            SetFlag(hit);
         }
     }
 
-    private void Build(RaycastHit hit)
+    private void SetFlag(RaycastHit hit)
     {
         Vector3 targetPosition = hit.point;
 

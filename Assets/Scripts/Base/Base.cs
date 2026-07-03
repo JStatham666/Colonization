@@ -5,7 +5,7 @@ using UnityEngine;
 public class Base : MonoBehaviour
 {
     [SerializeField] private ResourceCounter _resourceCounter;
-    [SerializeField] private FlagController _flagController;
+    [SerializeField] private FlagSetter _flagController;
 
     [SerializeField] private Transform _dropResourcePoint;
     [SerializeField] private SpawnPoint _botSpawnPoint;
@@ -24,7 +24,7 @@ public class Base : MonoBehaviour
 
     private bool _isBuildingNewBase = false;
 
-    public FlagController FlagController => _flagController;
+    public FlagSetter FlagController => _flagController;
     public SpawnPoint BotSpawnPoint => _botSpawnPoint;
 
     private void Start()

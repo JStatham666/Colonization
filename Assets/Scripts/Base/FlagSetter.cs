@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class FlagController : MonoBehaviour
+public class FlagSetter : MonoBehaviour
 {
     private Flag _currentFlag;
 
