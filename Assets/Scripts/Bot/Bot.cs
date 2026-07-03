@@ -37,7 +37,7 @@ public class Bot : MonoBehaviour
     public void AssignTaskCollectResource(Resource resource, Transform dropPoint)
     {
         if (IsAssigned || resource == null || dropPoint == null)
-            return;      
+            return;
 
         _ñurrentResource = resource;
         _resourceDropPoint = dropPoint.position;
@@ -88,8 +88,8 @@ public class Bot : MonoBehaviour
             return;
         }
 
-        if (Collector.HaveResource == false)       
-            StartCoroutine(CollectAndGoToBase());       
+        if (Collector.HaveResource == false)
+            StartCoroutine(CollectAndGoToBase());
     }
 
     private IEnumerator CollectAndGoToBase()

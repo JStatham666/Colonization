@@ -51,13 +51,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _resourceCounter: {fileID: 6335475798441232331}
-  _flagController: {fileID: 4535908191844426825}
+  _flagSetter: {fileID: 4535908191844426825}
   _dropResourcePoint: {fileID: 4965662908396272999}
   _botSpawnPoint: {fileID: 7426339121902948795}
-  _minBotsToBuildNewBase: 2
-  _taskDelay: 0.5
-  _resourcesToNewBot: 3
-  _resourcesToNewBase: 5
+  _botConfig:
+    <MinBotsToBuildNewBase>k__BackingField: 2
+    <ResourcesToNewBot>k__BackingField: 3
+    <ResourcesToNewBase>k__BackingField: 5
+    <TaskDelay>k__BackingField: 0.5
 --- !u!114 &4535908191844426825
 MonoBehaviour:
   m_ObjectHideFlags: 0
