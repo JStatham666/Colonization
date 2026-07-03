@@ -1,108 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1168037611086530810
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7505339337158058702}
-  - component: {fileID: 845117195526938633}
-  - component: {fileID: 3667403412594764665}
-  - component: {fileID: 5731580978993708568}
-  - component: {fileID: 7309334341132650732}
-  m_Layer: 0
-  m_Name: CollectorZone
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7505339337158058702
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1168037611086530810}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.17, y: 0.74, z: 0}
-  m_LocalScale: {x: 5.8185816, y: 1, z: 5.4948287}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7628667685810471136}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &845117195526938633
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1168037611086530810}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!65 &3667403412594764665
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1168037611086530810}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.8924877, y: 3.1878767, z: 1}
-  m_Center: {x: -0.05375765, y: 0.53294617, z: -9.092332e-17}
---- !u!54 &5731580978993708568
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1168037611086530810}
-  serializedVersion: 4
-  m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 1
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!114 &7309334341132650732
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1168037611086530810}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cd0678993fde84a4aad837e2f376cfad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1330235369057512265
 GameObject:
   m_ObjectHideFlags: 0
@@ -136,7 +33,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5638763230211528037}
-  - {fileID: 7505339337158058702}
   - {fileID: 6629437315513457817}
   - {fileID: 8101827135215517221}
   m_Father: {fileID: 0}
@@ -153,12 +49,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d5805b4516e4fb4598a0b838ec03ecd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _collectorZone: {fileID: 7309334341132650732}
   _resourceCounter: {fileID: 6335475798441232331}
   _flagController: {fileID: 4535908191844426825}
-  _dropResourcePoint: {fileID: 7505339337158058702}
+  _dropResourcePoint: {fileID: 0}
   _botSpawnPoint: {fileID: 7426339121902948795}
-  _initialBotCount: 1
   _minBotsToBuildNewBase: 2
   _taskDelay: 0.5
   _resourcesToNewBot: 3

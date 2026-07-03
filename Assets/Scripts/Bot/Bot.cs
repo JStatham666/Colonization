@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ public class Bot : MonoBehaviour
     private Resource _ñurrentResource;
     private Vector3 _resourceDropPoint;
 
-    private bool _isBuildingBase = false;
+    private Action<Vector3> _onDestinationReached;
 
     public Collector Collector { get; private set; }
     public bool IsAssigned { get; private set; }
@@ -23,14 +24,11 @@ public class Bot : MonoBehaviour
         Collector = GetComponent<Collector>();
     }
 
-    private void OnEnable()
-    {
-        _mover.DestinationReached += OnDestinationReached;
-    }
-
     private void OnDisable()
     {
-        _mover.DestinationReached -= OnDestinationReached;
+        if (_onDestinationReached != null)
+            _mover.DestinationReached -= _onDestinationReached;
+        _onDestinationReached = null;
     }
 
     public void SetBase(Base currentBase)
@@ -47,46 +45,66 @@ public class Bot : MonoBehaviour
         _resourceDropPoint = dropPoint.position;
         IsAssigned = true;
 
+        SubscribeToDestination(OnReachedResource);
         _mover.MoveTo(resource.transform.position);
     }
 
     public void AssignTaskBuildNewBase(Vector3 newBasePosition)
     {
         IsAssigned = true;
-        _isBuildingBase = true;
 
+        SubscribeToDestination(OnReachedNewBase);
         _mover.MoveTo(newBasePosition);
     }
 
-    public Resource GiveResource(Vector3 position)
+    private Resource TakeResourceForBase()
     {
         IsAssigned = false;
-
-        return Collector.Drop(position);
+        return Collector.Drop(_resourceDropPoint);
     }
 
-    private void OnDestinationReached(Vector3 position)
+    private void SubscribeToDestination(Action<Vector3> handler)
     {
-        if (_isBuildingBase)
-        {
-            _currentBase.CreateNewBase(position, this);
-            IsAssigned = false;
-            _isBuildingBase = false;
+        if (_onDestinationReached != null)
+            _mover.DestinationReached -= _onDestinationReached;
 
+        _onDestinationReached = handler;
+        _mover.DestinationReached += handler;
+    }
+
+    private void UnsubscribeCurrent()
+    {
+        if (_onDestinationReached != null)
+        {
+            _mover.DestinationReached -= _onDestinationReached;
+            _onDestinationReached = null;
+        }
+    }
+
+    private void OnReachedResource(Vector3 position)
+    {
+        if (_ñurrentResource == null)
+        {
+            IsAssigned = false;
+            UnsubscribeCurrent();
             return;
         }
-        if (Collector.HaveResource == false && _ñurrentResource != null)
+
+        if (Collector.HaveResource == false)
         {
-            StartCoroutine(CollectResource());
+            StartCoroutine(CollectAndGoToBase());
         }
     }
 
-    private IEnumerator CollectResource()
+    private IEnumerator CollectAndGoToBase()
     {
+        UnsubscribeCurrent();
+
         yield return new WaitForSeconds(_collectionDelay);
 
         if (Collector.TryCollect(_ñurrentResource))
         {
+            SubscribeToDestination(OnReachedDropPoint);
             _mover.MoveTo(_resourceDropPoint);
             _ñurrentResource = null;
         }
@@ -94,5 +112,26 @@ public class Bot : MonoBehaviour
         {
             IsAssigned = false;
         }
+    }
+
+    private void OnReachedDropPoint(Vector3 position)
+    {
+        UnsubscribeCurrent();
+
+        Resource deliveredResource = TakeResourceForBase();
+
+        if (deliveredResource != null && _currentBase != null)
+        {
+            _currentBase.OnBotDeliveredResource(this, deliveredResource);
+        }
+    }
+
+    private void OnReachedNewBase(Vector3 position)
+    {
+        UnsubscribeCurrent();
+
+        _currentBase?.CreateNewBase(position, this);
+
+        IsAssigned = false;
     }
 }

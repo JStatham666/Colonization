@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class Base : MonoBehaviour
 {
-    [SerializeField] private CollectorZone _collectorZone;
     [SerializeField] private ResourceCounter _resourceCounter;
     [SerializeField] private FlagController _flagController;
 
@@ -33,16 +32,6 @@ public class Base : MonoBehaviour
         StartCoroutine(AssignTaskBotRoutine());
     }
 
-    private void OnEnable()
-    {
-        _collectorZone.BotEntered += OnTaskBotCompleted;
-    }
-
-    private void OnDisable()
-    {
-        _collectorZone.BotEntered -= OnTaskBotCompleted;
-    }
-
     public void Initialize(ResourceDispatcher resourceDispatcher, BotSpawner botSpawner, BaseSpawner baseSpawner)
     {
         _resourceDispatcher = resourceDispatcher;
@@ -68,6 +57,23 @@ public class Base : MonoBehaviour
         bot.SetBase(this);
     }
 
+    public void OnBotDeliveredResource(Bot bot, Resource resource)
+    {
+        if (resource == null) 
+            return;
+
+        _resourceDispatcher.RemoveResource(resource);
+        _resourceCounter.Add();
+        resource.Release();
+
+        if (_resourceCounter.Count >= _resourcesToNewBot
+            && (!_flagController.IsFlagBuilded || _bots.Count < _minBotsToBuildNewBase))
+        {
+            _resourceCounter.Spend(_resourcesToNewBot);
+            SpawnBot();
+        }
+    }
+
     private void TransferBotToNewBase(Base newBase, Bot bot)
     {
         if (_bots.Remove(bot) == false)
@@ -87,7 +93,9 @@ public class Base : MonoBehaviour
                 if (bot.IsAssigned)
                     continue;
 
-                if (_flagController.IsFlagBuilded && _isBuildingNewBase == false && _bots.Count >= _minBotsToBuildNewBase && _resourceCounter.Count >= _resourcesToNewBase)
+                if (_flagController.IsFlagBuilded && _isBuildingNewBase == false 
+                    && _bots.Count >= _minBotsToBuildNewBase 
+                    && _resourceCounter.Count >= _resourcesToNewBase)
                 {
                     _isBuildingNewBase = true;
                     _resourceCounter.Spend(_resourcesToNewBase);
@@ -108,23 +116,6 @@ public class Base : MonoBehaviour
             yield return wait;
         }
     }
-
-    private void OnTaskBotCompleted(Bot bot, Resource resource)
-    {
-        _resourceDispatcher.RemoveResource(resource);
-        bot.GiveResource(_dropResourcePoint.position);
-
-        _resourceCounter.Add();
-
-        if (_resourceCounter.Count >= _resourcesToNewBot && (_flagController.IsFlagBuilded == false || _bots.Count < _minBotsToBuildNewBase))
-        {
-            _resourceCounter.Spend(_resourcesToNewBot);
-            SpawnBot();
-        }
-
-        resource.Release();
-    }
-
     private void SpawnBot()
     {
         Bot bot = _botSpawner.Spawn(_botSpawnPoint);
