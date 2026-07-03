@@ -117,7 +117,7 @@ public class Base : MonoBehaviour
 
                     bot.AssignTaskBuildNewBase(_flagController.FlagPosition);
 
-                    break;
+                    continue;
                 }
 
                 Resource targetResurce = _resourceDispatcher.GetClosestResource(bot.transform.position);
