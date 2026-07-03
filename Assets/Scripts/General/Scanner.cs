@@ -7,22 +7,12 @@ public class Scanner : MonoBehaviour
 {
     [SerializeField] private LayerMask _layerMask;
     [SerializeField] private float _scanRadius = 30f;
-    [SerializeField] private float _delay = 3f;
-
-    private List<Resource> _resources = new();
 
     private Collider[] _resourcesBuffer = new Collider[10];
 
-    public event Action<List<Resource>> ResourceScanned;
-
-    private void Start()
+    public List<Resource> Scan()
     {
-        StartCoroutine(ScanRoutine());
-    }
-
-    private void Scan()
-    {
-        _resources.Clear();
+        List<Resource> detectedResources = new List<Resource>();
 
         int hitCount = Physics.OverlapSphereNonAlloc(transform.position, _scanRadius, _resourcesBuffer, _layerMask);
 
@@ -31,21 +21,10 @@ public class Scanner : MonoBehaviour
             Collider collider = _resourcesBuffer[i];
 
             if (collider.TryGetComponent(out Resource resource))
-                _resources.Add(resource);
+                detectedResources.Add(resource);
         }
-    }
 
-    private IEnumerator ScanRoutine()
-    {
-        WaitForSeconds wait = new WaitForSeconds(_delay);
-
-        while (enabled)
-        {
-            yield return wait;
-
-            Scan();
-            ResourceScanned?.Invoke(_resources);
-        }
+        return detectedResources;
     }
 
     private void OnDrawGizmosSelected()

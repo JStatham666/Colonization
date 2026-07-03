@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -5,8 +6,9 @@ using UnityEngine;
 [RequireComponent(typeof(Scanner))]
 public class ResourceDispatcher : MonoBehaviour
 {
-    private Scanner _scanner;
+    [SerializeField] private float _scanDelay = 3f;
 
+    private Scanner _scanner;
     private List<Resource> _freeResources = new();
     private HashSet<Resource> _assignedResources = new();
 
@@ -15,14 +17,9 @@ public class ResourceDispatcher : MonoBehaviour
         _scanner = GetComponent<Scanner>();
     }
 
-    private void OnEnable()
+    private void Start()
     {
-        _scanner.ResourceScanned += AddResources;
-    }
-
-    private void OnDisable()
-    {
-        _scanner.ResourceScanned -= AddResources;
+        StartCoroutine(ScanRoutine());
     }
 
     public Resource GetClosestResource(Vector3 position)
@@ -48,7 +45,20 @@ public class ResourceDispatcher : MonoBehaviour
         _assignedResources.Remove(resource);
     }
 
-    private void AddResources(List<Resource> detectedResources)
+    private IEnumerator ScanRoutine()
+    {
+        WaitForSeconds wait = new WaitForSeconds(_scanDelay);
+
+        while (enabled)
+        {
+            yield return wait;
+
+            List<Resource> detected = _scanner.Scan();
+            UpdateFreeResources(detected);
+        }
+    }
+
+    private void UpdateFreeResources(List<Resource> detectedResources)
     {
         _freeResources.Clear();
 
